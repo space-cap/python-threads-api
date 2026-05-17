@@ -1,6 +1,65 @@
-def main():
-    print("Hello from python-threads-api!")
+import os
+import time
+
+import requests
 
 
-if __name__ == "__main__":
-    main()
+def require_env(name: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        raise RuntimeError(
+            f"Environment variable '{name}' is required. "
+            "Set it before running this script."
+        )
+    return value
+
+
+# ==========================================
+# 1. 사용자 환경 변수 세팅
+# ==========================================
+THREADS_USER_ID = require_env("THREADS_USER_ID")
+ACCESS_TOKEN = require_env("ACCESS_TOKEN")
+TEXT_TO_POST = os.getenv(
+    "TEXT_TO_POST",
+    "안녕하세요! uv와 파이썬으로 자동 작성된 첫 번째 스레드 포스트입니다. 🚀",
+)
+
+# ==========================================
+# 2. [1단계] 미디어 컨테이너 생성 (TEXT 타입)
+# ==========================================
+print("🔄 1단계: 스레드 미디어 컨테이너 생성 요청 중...")
+container_url = f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads"
+container_payload = {
+    "media_type": "TEXT",
+    "text": TEXT_TO_POST,
+    "access_token": ACCESS_TOKEN
+}
+
+response_container = requests.post(container_url, data=container_payload)
+container_data = response_container.json()
+
+if "id" in container_data:
+    container_id = container_data["id"]
+    print(f"✅ 1단계 성공! 생성된 컨테이너 ID: {container_id}")
+    
+    time.sleep(2) # 안정성을 위한 대기
+    
+    # ==========================================
+    # 3. [2단계] 생성된 컨테이너 최종 게시(Publish)
+    # ==========================================
+    print("🔄 2단계: 스레드 피드에 최종 게시 요청 중...")
+    publish_url = f"https://graph.threads.net/v1.0/{THREADS_USER_ID}/threads_publish"
+    publish_payload = {
+        "creation_id": container_id,
+        "access_token": ACCESS_TOKEN
+    }
+    
+    response_publish = requests.post(publish_url, data=publish_payload)
+    publish_data = response_publish.json()
+    
+    if "id" in publish_data:
+        print(f"🎉 축하합니다! 스레드 포스팅 최종 성공! 포스트 ID: {publish_data['id']}")
+    else:
+        print("❌ 2단계 게시 실패 원인:", publish_data)
+else:
+    print("❌ 1단계 컨테이너 생성 실패 원인:", container_data)
