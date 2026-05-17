@@ -22,22 +22,23 @@ def require_env(name: str) -> str:
 # 1. 내 정보 세팅
 # ==========================================
 INPUT_TOKEN = require_env("ACCESS_TOKEN")
-APP_ID = require_env("APP_ID")
-APP_SECRET = require_env("APP_SECRET")
 
 # ==========================================
 # 2. 토큰 정보 조회 (Debug 엔드포인트)
 # ==========================================
 print("[RUN] 토큰 만료 시간 및 정보 조회 중...")
 
-# Meta 그래프 API의 debug_token 엔드포인트를 사용합니다.
-url = "https://graph.facebook.com/debug_token"
+# Threads API Postman collection 기준으로 input_token은 쿼리로 보내고,
+# 인증은 OAuth Bearer 토큰으로 처리합니다.
+url = "https://graph.threads.net/debug_token"
 params = {
     "input_token": INPUT_TOKEN,
-    "access_token": f"{APP_ID}|{APP_SECRET}"  # 앱ID와 시크릿을 파이프(|)로 묶어서 인증용으로 보냅니다.
+}
+headers = {
+    "Authorization": f"Bearer {INPUT_TOKEN}",
 }
 
-response = requests.get(url, params=params)
+response = requests.get(url, params=params, headers=headers)
 res_data = response.json()
 
 # ==========================================
