@@ -25,7 +25,7 @@ THREADS_USER_ID = require_env("THREADS_USER_ID")
 ACCESS_TOKEN = require_env("ACCESS_TOKEN")
 TEXT_TO_POST = os.getenv(
     "TEXT_TO_POST",
-    "안녕하세요! uv와 파이썬으로 자동 작성된 첫 번째 스레드 포스트입니다. 🚀",
+    "오늘 날씨 너무 덥다... 그래도 스레드 API로 첫 포스트 작성 성공! #Python #ThreadsAPI",
 )
 
 # ==========================================
