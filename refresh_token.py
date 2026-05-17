@@ -33,7 +33,7 @@ data = response.json()
 if "access_token" in data:
     new_token = data["access_token"]
     expires_in = data["expires_in"]
-    
+
     print("\n[OK] 장기 토큰 연장 성공!")
     print(f"[TOKEN] 갱신된 장기 토큰 (오늘부터 다시 60일 유효):\n{new_token}\n")
     print(f"[INFO] 남은 유효 시간: {expires_in}초 (약 {expires_in // 86400}일)")
