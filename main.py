@@ -1,3 +1,4 @@
+import argparse
 import os
 import time
 
@@ -6,6 +7,8 @@ from dotenv import load_dotenv
 
 
 load_dotenv()
+
+DEFAULT_TEXT_TO_POST = "오늘 날씨 너무 덥다... 그래도 첫 포스트 작성 성공! #jay"
 
 
 def require_env(name: str) -> str:
@@ -18,15 +21,25 @@ def require_env(name: str) -> str:
     return value
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Post a text thread using the Threads API."
+    )
+    parser.add_argument(
+        "text",
+        nargs="?",
+        default=DEFAULT_TEXT_TO_POST,
+        help="The text content to publish to Threads.",
+    )
+    return parser.parse_args()
+
+
 # ==========================================
 # 1. 사용자 환경 변수 세팅
 # ==========================================
 THREADS_USER_ID = require_env("THREADS_USER_ID")
 ACCESS_TOKEN = require_env("ACCESS_TOKEN")
-TEXT_TO_POST = os.getenv(
-    "TEXT_TO_POST",
-    "오늘 날씨 너무 덥다... 그래도 스레드 API로 첫 포스트 작성 성공! #Python #ThreadsAPI",
-)
+TEXT_TO_POST = parse_args().text
 
 # ==========================================
 # 2. [1단계] 미디어 컨테이너 생성 (TEXT 타입)

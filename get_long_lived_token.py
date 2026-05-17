@@ -43,7 +43,7 @@ if "access_token" in data:
     long_lived_token = data["access_token"]
     token_type = data.get("token_type", "bearer")
     expires_in = data.get("expires_in", 0)
-    
+
     print("\n[OK] 장기 토큰 발급 성공!")
     print(f"[TOKEN] 장기 토큰 (60일 유효):\n{long_lived_token}\n")
     print(f"[INFO] 남은 유효 시간: {expires_in}초 (약 {expires_in // 86400}일)")
